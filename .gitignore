@@ -1,0 +1,16 @@
+# Build outputs
+Winwebp-CSharp/bin/
+Winwebp-CSharp/obj/
+Winwebp-CSharp/installer_output/
+
+# Python version (ignored per project policy)
+Winwebp/
+
+# OS / IDE
+.vs/
+*.user
+*.suo
+nul
+
+# Claude internal
+.claude/

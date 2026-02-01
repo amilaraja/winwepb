@@ -1,0 +1,58 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract version from tag
+        id: version
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF#refs/tags/v}"
+          echo "VERSION=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Verify tag matches .csproj version
+        shell: pwsh
+        run: |
+          [xml]$csproj = Get-Content "Winwebp-CSharp/Winwebp.csproj"
+          $csprojVersion = $csproj.Project.PropertyGroup.Version
+          $tagVersion = "${{ steps.version.outputs.VERSION }}"
+          if ($csprojVersion -ne $tagVersion) {
+            Write-Error "Tag version ($tagVersion) does not match .csproj version ($csprojVersion)"
+            exit 1
+          }
+          Write-Host "Version verified: $tagVersion"
+
+      - name: Setup .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Publish
+        run: dotnet publish Winwebp-CSharp/Winwebp.csproj -c Release
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer
+        run: |
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DMyAppVersion=${{ steps.version.outputs.VERSION }} Winwebp-CSharp/installer.iss
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            Winwebp-CSharp/installer_output/*.exe

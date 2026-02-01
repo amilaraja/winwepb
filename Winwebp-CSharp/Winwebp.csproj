@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
+    <AssemblyName>Winwebp</AssemblyName>
+    <Version>1.1.0</Version>
+    <Company>Mobiz International Pvt Ltd</Company>
+    <Product>Winwebp</Product>
+    <Description>Convert PNG/JPG images to WebP format</Description>
+    <Copyright>Copyright (c) 2024 Mobiz International Pvt Ltd</Copyright>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Update="cwebp.exe">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>
