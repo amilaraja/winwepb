@@ -6,7 +6,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationIcon>Resources\icon.ico</ApplicationIcon>
     <AssemblyName>Winwebp</AssemblyName>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Company>Mobiz International Pvt Ltd</Company>
     <Product>Winwebp</Product>
     <Description>Convert PNG/JPG images to WebP format</Description>

@@ -43,6 +43,15 @@ jobs:
       - name: Publish
         run: dotnet publish Winwebp-CSharp/Winwebp.csproj -c Release
 
+      - name: Download .NET Desktop Runtime 9 installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "Winwebp-CSharp/prerequisites"
+          $url = "https://aka.ms/dotnet/9.0/windowsdesktop-runtime-win-x64.exe"
+          Write-Host "Downloading .NET Desktop Runtime 9.0..."
+          Invoke-WebRequest -Uri $url -OutFile "Winwebp-CSharp/prerequisites/windowsdesktop-runtime-9.0.0-win-x64.exe" -UseBasicParsing -MaximumRedirection 10
+          Write-Host "Download complete. File size: $([math]::Round((Get-Item 'Winwebp-CSharp/prerequisites/windowsdesktop-runtime-9.0.0-win-x64.exe').Length / 1MB, 1)) MB"
+
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
 

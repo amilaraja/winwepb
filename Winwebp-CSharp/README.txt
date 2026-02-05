@@ -1,4 +1,4 @@
-Winwebp v1.0.6
+Winwebp v1.2.0
 ================
 
 Thank you for installing Winwebp!
@@ -51,3 +51,13 @@ This software is provided "as is" without warranty of any kind.
 Always keep backups of your original images before conversion.
 
 Developed by Mobiz International Pvt Ltd, Sri Lanka
+
+MICROSOFT STORE BUILD (IN PROGRESS):
+-------------------------------------
+A Store-compatible (MSIX) version is being implemented.
+Status: NOT STARTED - no source files modified yet.
+
+To resume implementation, open Claude Code in F:\Lws\Winwebp and say:
+  "Continue implementing the Store build plan - read STORE_BUILD_PROGRESS.md for status"
+
+Full checklist and plan details are in STORE_BUILD_PROGRESS.md at the project root.
