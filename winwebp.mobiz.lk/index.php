@@ -1294,16 +1294,22 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
             }
         }
         
+        @media (max-width: 900px) {
+            .download-cards {
+                grid-template-columns: 1fr 1fr !important;
+            }
+        }
+
         @media (max-width: 768px) {
             .nav-links {
                 display: none;
             }
-            
+
             .features-grid,
             .use-cases-grid,
             .download-cards,
             .faq-grid {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr !important;
             }
             
             .hero-stats {
@@ -1397,7 +1403,7 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
                         The fastest, free WebP converter for Windows. Batch convert PNG, JPG, GIF, BMP, TIFF to WebP with one click. Right-click integration, custom presets, and zero quality loss.
                     </p>
                     <div class="hero-cta">
-                        <button onclick="openDownloadModal('windows')" class="btn btn-primary">
+                        <button onclick="openDownloadModal('windows', 'bundled')" class="btn btn-primary">
                             <svg class="btn-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
@@ -1558,7 +1564,25 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
                     <h2>Get Winwebp Free — No Catch</h2>
                     <p class="section-description">No trials. No watermarks. No subscriptions. Just a powerful tool that works.</p>
                 </div>
-                <div class="download-cards">
+                <div class="download-cards" style="grid-template-columns: repeat(3, 1fr); max-width: 1000px;">
+                    <div class="download-card fade-up" style="border-color: var(--primary); position: relative;">
+                        <div style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--gradient-main); color: white; font-size: 12px; font-weight: 700; padding: 4px 16px; border-radius: 100px; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;">Recommended</div>
+                        <div class="os-icon">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801"/>
+                            </svg>
+                        </div>
+                        <h3>Windows</h3>
+                        <div class="version">v1.2.0 • Windows 10/11</div>
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5;">Includes .NET Runtime 9<br>Works offline — no internet needed</div>
+                        <button onclick="openDownloadModal('windows', 'bundled')" class="btn btn-primary">
+                            <svg class="btn-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                            </svg>
+                            Download Full Setup
+                        </button>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">~65 MB</div>
+                    </div>
                     <div class="download-card fade-up">
                         <div class="os-icon">
                             <svg viewBox="0 0 24 24" fill="currentColor">
@@ -1566,13 +1590,15 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
                             </svg>
                         </div>
                         <h3>Windows</h3>
-                        <div class="version">v1.1.0 • Windows 10/11</div>
-                        <button onclick="openDownloadModal('windows')" class="btn btn-primary">
+                        <div class="version">v1.2.0 • Windows 10/11</div>
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5;">Lightweight installer<br>Downloads .NET Runtime if needed</div>
+                        <button onclick="openDownloadModal('windows', 'standard')" class="btn btn-secondary">
                             <svg class="btn-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                             </svg>
-                            Download Winwebp.exe
+                            Download Lite Setup
                         </button>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">~5 MB</div>
                     </div>
                     <div class="download-card fade-up" style="opacity: 0.7;">
                         <div class="os-icon">
@@ -1582,12 +1608,14 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
                         </div>
                         <h3>macOS</h3>
                         <div class="version">Coming Soon</div>
+                        <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5;">&nbsp;<br>&nbsp;</div>
                         <button disabled class="btn btn-secondary" style="cursor: default;">
                             <svg class="btn-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
-                            macOS version coming soon
+                            macOS coming soon
                         </button>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">&nbsp;</div>
                     </div>
                 </div>
                 <div class="download-note fade-up">
@@ -1609,7 +1637,7 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
                     </div>
                     <p>
                         <strong>Requires Microsoft .NET Desktop Runtime 9</strong>
-                        <span>The installer will download and install it automatically. If setup fails to install it, you can <a href="https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-9.0.0-windows-x64-installer" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 600; text-decoration: underline;">download .NET Desktop Runtime 9 manually</a> (64-bit, Windows 10/11).</span>
+                        <span>The Full Setup includes it — no internet needed. The Lite Setup will download it automatically. If you have trouble, <a href="https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-9.0.0-windows-x64-installer" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 600; text-decoration: underline;">download .NET Desktop Runtime 9 manually</a> (64-bit, Windows 10/11).</span>
                     </p>
                 </div>
             </div>
@@ -1723,10 +1751,11 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
                     </svg>
                 </div>
                 <h3>Get Your Free Download</h3>
-                <p>Enter your email and we'll send you the download link for <strong id="platformName">Windows</strong>. No spam, ever.</p>
+                <p>Enter your email and we'll send you the download link for <strong id="platformName">Windows</strong> (<span id="variantName">Full Setup</span>). No spam, ever.</p>
                 
                 <form id="downloadForm" onsubmit="submitDownloadForm(event)">
                     <input type="hidden" name="platform" id="platformInput" value="windows">
+                    <input type="hidden" name="variant" id="variantInput" value="bundled">
                     
                     <div class="form-group">
                         <label for="email">Email Address</label>
@@ -1779,14 +1808,18 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
         
         // Modal Functions
         let selectedPlatform = 'windows';
-        
-        function openDownloadModal(platform) {
+        let selectedVariant = 'bundled';
+
+        function openDownloadModal(platform, variant) {
             selectedPlatform = platform;
+            selectedVariant = variant || 'bundled';
             document.getElementById('platformInput').value = platform;
+            document.getElementById('variantInput').value = selectedVariant;
             document.getElementById('platformName').textContent = platform === 'windows' ? 'Windows' : 'macOS';
+            document.getElementById('variantName').textContent = selectedVariant === 'bundled' ? 'Full Setup' : 'Lite Setup';
             document.getElementById('downloadModal').classList.add('active');
             document.body.style.overflow = 'hidden';
-            
+
             // Reset form state
             document.getElementById('modalForm').classList.remove('hidden');
             document.getElementById('modalSuccess').classList.add('hidden');
@@ -1821,6 +1854,7 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
             const email = document.getElementById('email').value.trim();
             const newsletter = document.getElementById('newsletter').checked;
             const platform = document.getElementById('platformInput').value;
+            const variant = document.getElementById('variantInput').value;
             const submitBtn = document.getElementById('submitBtn');
             const btnText = document.getElementById('btnText');
             const btnSpinner = document.getElementById('btnSpinner');
@@ -1852,6 +1886,7 @@ $downloadCount = file_exists($countFile) ? (int)file_get_contents($countFile) : 
                     body: JSON.stringify({
                         email: email,
                         platform: platform,
+                        variant: variant,
                         newsletter: newsletter
                     })
                 });

@@ -10,6 +10,7 @@
 #define MyAppExeName "Winwebp.exe"
 #define DotNetVersion "9.0"
 #define DotNetInstallerUrl "https://download.visualstudio.microsoft.com/download/pr/685792b6-4827-4dca-a971-bce5d7905170/1bf64e6a394f3a9b88f4a64f6da42fdb/windowsdesktop-runtime-9.0.0-win-x64.exe"
+#define DotNetInstallerFile "windowsdesktop-runtime-9.0.0-win-x64.exe"
 
 [Setup]
 AppId={{A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
@@ -50,6 +51,8 @@ Source: "bin\Release\net9.0-windows\Winwebp.dll"; DestDir: "{app}"; Flags: ignor
 Source: "bin\Release\net9.0-windows\Winwebp.deps.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "bin\Release\net9.0-windows\Winwebp.runtimeconfig.json"; DestDir: "{app}"; Flags: ignoreversion
 Source: "bin\Release\net9.0-windows\cwebp.exe"; DestDir: "{app}"; Flags: ignoreversion
+; Bundled .NET Desktop Runtime installer (not installed to app dir, extracted to temp)
+Source: "prerequisites\{#DotNetInstallerFile}"; DestDir: "{tmp}"; Flags: ignoreversion deleteafterinstall; Check: not IsDotNetInstalled
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -96,51 +99,31 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChang
 
 [Code]
 var
-  DownloadPage: TDownloadWizardPage;
   DotNetNeeded: Boolean;
 
 function IsDotNetInstalled(): Boolean;
-var
-  ResultCode: Integer;
 begin
-  // Check if dotnet command works and reports version 9.x
-  Result := Exec('dotnet', '--list-runtimes', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+  // Check for WindowsDesktop runtime 9.x in registry
+  Result := RegKeyExists(HKLM, 'SOFTWARE\WOW6432Node\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.0') or
+            RegKeyExists(HKLM, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.0') or
+            RegKeyExists(HKLM, 'SOFTWARE\WOW6432Node\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.1') or
+            RegKeyExists(HKLM, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.1') or
+            RegKeyExists(HKLM, 'SOFTWARE\WOW6432Node\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.2') or
+            RegKeyExists(HKLM, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.2');
 
-  if Result then
+  if not Result then
   begin
-    // Additional check: look for WindowsDesktop runtime 9.x in registry
-    Result := RegKeyExists(HKLM, 'SOFTWARE\WOW6432Node\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.0') or
-              RegKeyExists(HKLM, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.0') or
-              RegKeyExists(HKLM, 'SOFTWARE\WOW6432Node\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.1') or
-              RegKeyExists(HKLM, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.1') or
-              RegKeyExists(HKLM, 'SOFTWARE\WOW6432Node\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.2') or
-              RegKeyExists(HKLM, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64\sharedfx\Microsoft.WindowsDesktop.App\9.0.2');
-
-    if not Result then
-    begin
-      // Fallback: check program files
-      Result := DirExists(ExpandConstant('{commonpf}\dotnet\shared\Microsoft.WindowsDesktop.App\9.0.0')) or
-                DirExists(ExpandConstant('{commonpf}\dotnet\shared\Microsoft.WindowsDesktop.App\9.0.1')) or
-                DirExists(ExpandConstant('{commonpf}\dotnet\shared\Microsoft.WindowsDesktop.App\9.0.2'));
-    end;
+    // Fallback: check program files
+    Result := DirExists(ExpandConstant('{commonpf}\dotnet\shared\Microsoft.WindowsDesktop.App\9.0.0')) or
+              DirExists(ExpandConstant('{commonpf}\dotnet\shared\Microsoft.WindowsDesktop.App\9.0.1')) or
+              DirExists(ExpandConstant('{commonpf}\dotnet\shared\Microsoft.WindowsDesktop.App\9.0.2'));
   end;
-end;
-
-function OnDownloadProgress(const Url, FileName: String; const Progress, ProgressMax: Int64): Boolean;
-begin
-  if Progress = ProgressMax then
-    Log(Format('Successfully downloaded file to {tmp}: %s', [FileName]));
-  Result := True;
-end;
-
-procedure InitializeWizard;
-begin
-  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), SetupMessage(msgPreparingDesc), @OnDownloadProgress);
 end;
 
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
   ResultCode: Integer;
+  InstallerPath: String;
 begin
   Result := True;
 
@@ -150,55 +133,43 @@ begin
 
     if DotNetNeeded then
     begin
-      if MsgBox('Winwebp requires Microsoft .NET 9.0 Desktop Runtime which is not installed on your system.' + #13#10 + #13#10 +
-                'Would you like to download and install it now?' + #13#10 + #13#10 +
-                'Note: This requires an internet connection and may take a few minutes.',
-                mbConfirmation, MB_YESNO) = IDYES then
-      begin
-        DownloadPage.Clear;
-        DownloadPage.Add('{#DotNetInstallerUrl}', 'dotnet-runtime-9.0-win-x64.exe', '');
-        DownloadPage.Show;
-        try
-          try
-            DownloadPage.Download;
+      InstallerPath := ExpandConstant('{tmp}\{#DotNetInstallerFile}');
 
-            // Run the .NET installer
-            if Exec(ExpandConstant('{tmp}\dotnet-runtime-9.0-win-x64.exe'), '/install /quiet /norestart', '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then
-            begin
-              if ResultCode = 0 then
-              begin
-                MsgBox('.NET 9.0 Desktop Runtime installed successfully!', mbInformation, MB_OK);
-              end
-              else if ResultCode = 1641 then
-              begin
-                MsgBox('.NET 9.0 Desktop Runtime installed. A restart may be required.', mbInformation, MB_OK);
-              end
-              else if ResultCode = 3010 then
-              begin
-                MsgBox('.NET 9.0 Desktop Runtime installed. Please restart your computer after setup completes.', mbInformation, MB_OK);
-              end
-              else
-              begin
-                MsgBox('The .NET installer returned code: ' + IntToStr(ResultCode) + #13#10 +
-                       'The installation may have succeeded. If Winwebp does not work, please install .NET 9.0 Desktop Runtime manually from microsoft.com/dotnet',
-                       mbInformation, MB_OK);
-              end;
-            end
-            else
-            begin
-              MsgBox('Failed to run .NET installer. Please install .NET 9.0 Desktop Runtime manually from microsoft.com/dotnet', mbError, MB_OK);
-            end;
-          except
-            MsgBox('Failed to download .NET Runtime. Please check your internet connection and try again, or install .NET 9.0 Desktop Runtime manually from microsoft.com/dotnet', mbError, MB_OK);
-            Result := False;
+      if MsgBox('Winwebp requires Microsoft .NET 9.0 Desktop Runtime which is not installed on your system.' + #13#10 + #13#10 +
+                'The runtime is bundled with this installer and will be installed now.' + #13#10 +
+                'This may require administrator privileges.',
+                mbConfirmation, MB_OKCANCEL) = IDOK then
+      begin
+        // Run the bundled .NET installer (already extracted to {tmp} by Inno Setup)
+        if Exec(InstallerPath, '/install /quiet /norestart', '', SW_SHOW, ewWaitUntilTerminated, ResultCode) then
+        begin
+          if ResultCode = 0 then
+          begin
+            MsgBox('.NET 9.0 Desktop Runtime installed successfully!', mbInformation, MB_OK);
+          end
+          else if (ResultCode = 1641) or (ResultCode = 3010) then
+          begin
+            MsgBox('.NET 9.0 Desktop Runtime installed. Please restart your computer after setup completes.', mbInformation, MB_OK);
+          end
+          else
+          begin
+            MsgBox('The .NET installer returned code: ' + IntToStr(ResultCode) + '. ' +
+                   'The installation may have succeeded. If Winwebp does not work, please install .NET 9.0 Desktop Runtime manually from:' + #13#10 +
+                   'https://dotnet.microsoft.com/en-us/download/dotnet/9.0',
+                   mbInformation, MB_OK);
           end;
-        finally
-          DownloadPage.Hide;
+        end
+        else
+        begin
+          MsgBox('Failed to run the .NET installer. Please install .NET 9.0 Desktop Runtime manually from:' + #13#10 +
+                 'https://dotnet.microsoft.com/en-us/download/dotnet/9.0', mbError, MB_OK);
         end;
       end
       else
       begin
-        if MsgBox('Winwebp may not work without .NET 9.0 Desktop Runtime.' + #13#10 + #13#10 +
+        if MsgBox('Winwebp will not work without .NET 9.0 Desktop Runtime.' + #13#10 + #13#10 +
+                  'You can install it later from:' + #13#10 +
+                  'https://dotnet.microsoft.com/en-us/download/dotnet/9.0' + #13#10 + #13#10 +
                   'Do you want to continue the installation anyway?', mbConfirmation, MB_YESNO) = IDNO then
         begin
           Result := False;
@@ -214,8 +185,8 @@ var
 begin
   S := '';
 
-  if DotNetNeeded then
-    S := S + 'Prerequisites to install:' + NewLine + Space + 'Microsoft .NET 9.0 Desktop Runtime' + NewLine + NewLine;
+  if not IsDotNetInstalled() then
+    S := S + 'Prerequisites to install:' + NewLine + Space + 'Microsoft .NET 9.0 Desktop Runtime (bundled)' + NewLine + NewLine;
 
   if MemoDirInfo <> '' then
     S := S + MemoDirInfo + NewLine + NewLine;

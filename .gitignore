@@ -2,6 +2,7 @@
 Winwebp-CSharp/bin/
 Winwebp-CSharp/obj/
 Winwebp-CSharp/installer_output/
+Winwebp-CSharp/prerequisites/
 
 # Python version (ignored per project policy)
 Winwebp/
